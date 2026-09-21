@@ -1,67 +1,58 @@
-# Solar Saver - Framer Motion Template
+# Solar Saver
 
-A high-performance, premium landing page template featuring advanced Framer Motion animations, complex 3D backgrounds, and a clean modern UI.
+A single-page landing site, built to find out how much of a page's feeling comes from how it moves rather than what it says.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB)](https://react.dev)
+[![Tailwind](https://img.shields.io/badge/Tailwind-v4-38BDF8)](https://tailwindcss.com)
+[![Live](https://img.shields.io/badge/live-solvac.vercel.app-success)](https://solvac.vercel.app)
 
 ![Preview](./public/preview.png)
 
-## Features
+## What it is
 
-- ⚡ **Next.js 15 + React 19** - The latest stack for best performance.
-- 🎬 **Framer Motion** - Scroll-linked animations, entrance effects, and micro-interactions.
-- 🏎️ **Hyperspeed 3D Background** - Custom shader-based background effect.
-- 🎨 **Tailwind CSS v4** - Next-gen styling with zero-runtime overhead.
-- 📱 **Fully Responsive** - Optimized for Mobile, Tablet, and Desktop.
-- 🔍 **SEO Ready** - Includes robots.txt, sitemap.xml, and dynamic OpenGraph social images.
-- 📲 **PWA Supported** - Installable as a web app with `manifest.ts`.
-- ♿ **Accessible** - ARIA labels, semantic HTML, and keyboard navigation.
-- 🌓 **Dark Mode Native** - Designed with a sleek dark aesthetic.
+It started as the real product page for a solar savings tool and ended up as a template, because the part I actually wanted to work on was the motion. Six sections — Hero, Problem, Waste, Solution, How It Works, Waitlist — paced as one continuous scroll rather than six blocks that each animate on entry.
 
-## Getting Started
+There is no backend. The copy is placeholder copy for a product that was never built. What is real is the choreography.
 
-1. **Clone and Install**
-   ```bash
-   git clone <your-repo>
-   cd solar-saver-template
-   npm install
-   ```
+## What's in it
 
-2. **Run Development Server**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) to view it.
+- **Scroll as the timeline.** Lenis drives smooth scrolling; GSAP ScrollTrigger drives the two sections that need to be scrubbed rather than triggered (`Waste`, `HowItWorks`); Framer Motion handles entrances and micro-interactions everywhere else. Three libraries because they are good at three different things, not for the sake of it.
+- **A dark palette built around one accent.** Orange through coral on near-black, carried from the CSS variables into the 3D backgrounds so the WebGL and the DOM agree on the colour.
+- **Two WebGL backgrounds**, configured rather than written — see below.
+- **An exit-intent prompt** (`components/ui/ExitPopup.tsx`) and a character-level text reveal (`components/ui/text-reveal.tsx`).
+- **Route-generated metadata**: `app/robots.ts`, `app/sitemap.ts`, `app/manifest.ts`, and a dynamic OpenGraph image in `app/opengraph-image.tsx`.
 
-3. **Build for Production**
-   ```bash
-   npm run build
-   ```
+## Third-party components
 
-## Customization
+Two of the visual effects are [React Bits](https://reactbits.dev) components, used under their MIT licence. I integrated and tuned them; I did not write them.
 
-### text
-- Edit content in `app/page.tsx` and individual section components in `components/sections/`.
-- The "Waitlist" form logic is mocked in `components/sections/Waitlist.tsx`. to connect a real backend, replace the `handleSubmit` function.
+| Component | Source | What I did |
+|---|---|---|
+| `components/Hyperspeed.tsx` | React Bits — Hyperspeed | Configured through `HYPERSPEED_OPTIONS` in `components/sections/Waitlist.tsx`: the `turbulentDistortion` profile, lane and camera geometry, light-stick and car-light ranges, and a full recolour to the page's orange-on-black palette. Loaded with `next/dynamic` and `ssr: false`, because Three.js has no business running on the server. |
+| `components/Orb.tsx` | React Bits — Orb | Used in the hero at `hue={0}`, `hoverIntensity={0.15}` and `rotateOnHover={false}` — hover response dialled most of the way down so it reads as ambient light rather than as a thing you are meant to poke. |
 
-### Styling
-- Colors and typography can be adjusted in `app/globals.css`.
-- Tailwind configuration is handled via CSS variables and the v4 compilation process.
+Everything under `components/sections/`, `components/layout/`, `components/ui/` and `app/` is mine.
 
-## Project Structure
+## Run it locally
 
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build
 ```
-├── app/                  # Next.js App Router
-├── components/
-│   ├── layout/           # Navbar, Footer
-│   ├── sections/         # Feature sections (Hero, Problem, Solution...)
-│   ├── ui/               # Reusable UI components (Buttons, etc.)
-│   └── Hyperspeed.tsx    # 3D Background Component
-├── public/               # Static assets
-└── lib/                  # Utilities
-```
+
+No environment variables. Nothing to configure.
+
+## What it doesn't do yet
+
+- **The waitlist does not submit anywhere.** `handleSubmit` in `components/sections/Waitlist.tsx` is a `setTimeout` that shows the success state. Replace it to connect a backend.
+- **Accessibility is not finished.** There is one `aria-label` in the whole project, and the scroll-scrubbed sections have no keyboard equivalent. `prefers-reduced-motion` is honoured in two places, which is not the same as being honoured.
+- **The copy is placeholder.** Every number on the page is invented. It is a template, and treating it as a case study for solar savings would be a mistake.
+- **No tests, and no Lighthouse run to back the word "performance".** The three animation libraries together are not small.
 
 ## Credits
 
-- Built with [Next.js](https://nextjs.org)
-- Animations by [Framer Motion](https://www.framer.com/motion/)
+- [React Bits](https://reactbits.dev) — Hyperspeed and Orb, MIT
+- [Framer Motion](https://motion.dev), [GSAP](https://gsap.com), [Lenis](https://lenis.darkroom.engineering)
 - Icons by [Lucide](https://lucide.dev)
-- pre-built animation components by [Reactbit](https://reactbits.dev)
